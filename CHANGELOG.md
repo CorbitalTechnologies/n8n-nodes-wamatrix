@@ -6,6 +6,12 @@ All notable changes to this package are documented here. The format follows [Kee
 - **Minor**: new resources, operations, fields or trigger events. Existing workflows keep working.
 - **Major**: a renamed or removed parameter, or a changed output shape. Ships as a new node version so saved workflows keep their behaviour.
 
+## [0.1.3] - 2026-12-02
+
+### Changed
+
+- Published from GitHub Actions with an npm provenance statement. No functional changes from 0.1.2.
+
 ## [0.1.2] - 2026-12-02
 
 ### Added

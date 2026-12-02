@@ -1,6 +1,8 @@
 # n8n-nodes-wamatrix
 
-This is an n8n community node package for [WaMatrix](https://wamatrix.io), a WhatsApp Business messaging platform. Use it to send WhatsApp messages and templates, keep contacts in sync with your CRM, read conversations, run WhatsApp OTP verification, and start workflows when customers message you.
+These are the n8n community nodes for [WaMatrix](https://wamatrix.io), a WhatsApp Business messaging platform built on Meta's official Cloud API. With them you can send WhatsApp messages and templates, keep contacts in sync with your CRM, read conversations, verify customers with WhatsApp one-time passwords, and start a workflow the moment a customer replies.
+
+Built and maintained by Corbital Technologies, the company behind WaMatrix.
 
 [n8n](https://n8n.io/) is a [fair-code licensed](https://docs.n8n.io/sustainable-use-license/) workflow automation platform.
 
@@ -10,8 +12,10 @@ This is an n8n community node package for [WaMatrix](https://wamatrix.io), a Wha
 - [WaMatrix Trigger](#wamatrix-trigger)
 - [Example workflows](#example-workflows)
 - [Things to know about WhatsApp](#things-to-know-about-whatsapp)
+- [Security](#security)
 - [Compatibility](#compatibility)
 - [Development](#development)
+- [Support](#support)
 - [Resources](#resources)
 
 ## Installation
@@ -54,7 +58,7 @@ You need a WaMatrix workspace on a plan that includes API access.
 | Channel | Get, Get Many |
 | OTP | Send, Verify, Get Status |
 
-The node can also be used as a tool by the n8n AI Agent.
+The n8n AI Agent can also use the node as a tool.
 
 ### Sending messages
 
@@ -86,13 +90,13 @@ WaMatrix errors keep their message and `error_code`, for example:
 
 | `error_code` | Meaning |
 | --- | --- |
-| `window_expired` | A text send outside the 24-hour window. Send a template instead. |
+| `window_expired` | A text message was sent outside the 24-hour window. Send a template instead. |
 | `invalid_template` / `template_channel_mismatch` | The template isn't approved, or belongs to another WhatsApp account. |
 | `invalid_template_params` | Variable counts don't match the template. The message lists what's needed. |
 | `contact_opted_out` | The contact opted out of marketing messages. |
 | `recipient_blocked` | You blocked this customer on that number. |
 | `conversation_limit_reached` | Your plan's monthly conversation limit is used up. |
-| `send_rate_limited` | Too fast for the number's WhatsApp rate. Retry later. |
+| `send_rate_limited` | Messages were sent faster than the number's WhatsApp rate limit allows. Retry later. |
 
 Turn on the node setting **On Error → Continue** to route failed items onward instead of stopping the workflow.
 
@@ -136,6 +140,14 @@ Import any file from [`examples/`](examples) with **Workflow → Import from Fil
 - **Templates** must be approved by Meta first. Use **Template → Sync** after creating or editing one in WhatsApp Manager.
 - **Opt-in**: only message customers who agreed to hear from you. WaMatrix blocks marketing templates to contacts who opted out.
 
+## Security
+
+- Your API token is stored in n8n's credential store and sent only as a `Bearer` header to the **API URL** in the credential. The node does not enforce HTTPS, so keep that URL on `https://`.
+- Create the API key with only the scopes you need (see [Credentials](#credentials)). Revoke it in WaMatrix if a workflow is shared or deleted.
+- With **Automatic** registration, the trigger checks the HMAC-SHA256 signature on every request and rejects anything unsigned or altered. In **Manual** mode with no signing secret set, requests are not verified, so set a secret.
+- The package collects no analytics and makes no network calls other than to the WaMatrix API you configure.
+- To report a vulnerability, use the **Security** tab of this repository. Please don't open a public issue for it.
+
 ## Compatibility
 
 - n8n 1.x with Node.js 22 or later.
@@ -152,6 +164,10 @@ npm run e2e     # runs real n8n against a local mock of the WaMatrix API
 ```
 
 Releases are published from GitHub Actions with npm provenance (`.github/workflows/publish.yml`). Run `npm run release` to bump the version, update the changelog, tag and push. The full first-release and n8n verification steps are in [PUBLISHING.md](PUBLISHING.md).
+
+## Support
+
+For problems with this package, [open an issue](https://github.com/CorbitalTechnologies/n8n-nodes-wamatrix/issues) or email contact@corbitaltech.dev. For help with your WaMatrix workspace itself, contact support through your WaMatrix dashboard.
 
 ## Resources
 

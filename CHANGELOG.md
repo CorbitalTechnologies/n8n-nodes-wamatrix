@@ -6,6 +6,13 @@ All notable changes to this package are documented here. The format follows [Kee
 - **Minor**: new resources, operations, fields or trigger events. Existing workflows keep working.
 - **Major**: a renamed or removed parameter, or a changed output shape. Ships as a new node version so saved workflows keep their behaviour.
 
+## [0.1.4] - 2026-12-02
+
+### Changed
+
+- README: added Security and Support sections and reworded unclear passages.
+- Package author contact email is now contact@corbitaltech.dev.
+
 ## [0.1.3] - 2026-12-02
 
 ### Changed

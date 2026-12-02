@@ -13,8 +13,6 @@ Built and maintained by Corbital Technologies, the company behind WaMatrix.
 - [Example workflows](#example-workflows)
 - [Things to know about WhatsApp](#things-to-know-about-whatsapp)
 - [Security](#security)
-- [Compatibility](#compatibility)
-- [Development](#development)
 - [Support](#support)
 - [Resources](#resources)
 
@@ -147,23 +145,6 @@ Import any file from [`examples/`](examples) with **Workflow → Import from Fil
 - With **Automatic** registration, the trigger checks the HMAC-SHA256 signature on every request and rejects anything unsigned or altered. In **Manual** mode with no signing secret set, requests are not verified, so set a secret.
 - The package collects no analytics and makes no network calls other than to the WaMatrix API you configure.
 - To report a vulnerability, use the **Security** tab of this repository. Please don't open a public issue for it.
-
-## Compatibility
-
-- n8n 1.x with Node.js 22 or later.
-- No runtime dependencies.
-
-## Development
-
-```bash
-npm install
-npm run dev     # n8n at http://localhost:5678 with this package loaded and hot reload
-npm run lint
-npm test        # builds, then runs the unit tests
-npm run e2e     # runs real n8n against a local mock of the WaMatrix API
-```
-
-Releases are published from GitHub Actions with npm provenance (`.github/workflows/publish.yml`). Run `npm run release` to bump the version, update the changelog, tag and push. The full first-release and n8n verification steps are in [PUBLISHING.md](PUBLISHING.md).
 
 ## Support
 

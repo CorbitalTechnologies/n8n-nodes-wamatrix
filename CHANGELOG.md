@@ -6,6 +6,13 @@ All notable changes to this package are documented here. The format follows [Kee
 - **Minor**: new resources, operations, fields or trigger events. Existing workflows keep working.
 - **Major**: a renamed or removed parameter, or a changed output shape. Ships as a new node version so saved workflows keep their behaviour.
 
+## [0.1.5] - 2026-12-02
+
+### Changed
+
+- README now covers only what WaMatrix customers need: installation, credentials, the nodes, examples, security and support.
+- The npm package no longer ships source maps, type files or the build cache, so it is about 60% smaller.
+
 ## [0.1.4] - 2026-12-02
 
 ### Changed

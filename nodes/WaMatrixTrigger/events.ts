@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from 'crypto';
 import type { IDataObject } from 'n8n-workflow';
 
 /**
- * Body of a WaMatrix Webhook Forwarding request (ForwardWebhookJob). `event` is the
+ * Body of a WaMatrix Webhook Forwarding request. `event` is the
  * Meta webhook field and `payload` is Meta's untouched `value` object.
  */
 export interface ForwardedWebhook {

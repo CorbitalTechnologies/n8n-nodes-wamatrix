@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-wamatrix",
-	"version": "0.1.4",
+	"version": "0.1.5",
 	"description": "Send WhatsApp messages and templates, keep contacts in sync, verify customers with WhatsApp OTP, and start workflows the moment a customer replies. n8n nodes for WaMatrix.",
 	"license": "MIT",
 	"homepage": "https://github.com/CorbitalTechnologies/n8n-nodes-wamatrix#readme",
@@ -35,7 +35,10 @@
 		"prepublishOnly": "n8n-node prerelease"
 	},
 	"files": [
-		"dist"
+		"dist",
+		"!dist/**/*.map",
+		"!dist/**/*.d.ts",
+		"!dist/tsconfig.tsbuildinfo"
 	],
 	"publishConfig": {
 		"access": "public"

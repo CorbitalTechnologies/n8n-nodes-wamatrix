@@ -6,16 +6,6 @@ Built and maintained by Corbital Technologies, the company behind WaMatrix.
 
 [n8n](https://n8n.io/) is a [fair-code licensed](https://docs.n8n.io/sustainable-use-license/) workflow automation platform.
 
-- [Installation](#installation)
-- [Credentials](#credentials)
-- [WaMatrix node](#wamatrix-node)
-- [WaMatrix Trigger](#wamatrix-trigger)
-- [Example workflows](#example-workflows)
-- [Things to know about WhatsApp](#things-to-know-about-whatsapp)
-- [Security](#security)
-- [Support](#support)
-- [Resources](#resources)
-
 ## Installation
 
 Follow the [community nodes installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) and install `n8n-nodes-wamatrix`.
@@ -25,24 +15,27 @@ Follow the [community nodes installation guide](https://docs.n8n.io/integrations
 You need a WaMatrix workspace on a plan that includes API access.
 
 1. In your WaMatrix dashboard, open **Settings → API Keys** and create a key.
-2. Grant the scopes for what you plan to use:
-
-    | You want to… | Scopes |
-    | --- | --- |
-    | Send messages and templates | `messages:send`, `channels:read`, `templates:read`, `contacts:read`, `contacts:write` |
-    | Check delivery of a sent message | `messages:read` |
-    | Manage contacts and groups | `contacts:read`, `contacts:write`, `groups:read`, `groups:write`, plus `statuses:read`, `sources:read`, `labels:read` for the dropdowns |
-    | Read conversations | `conversations:read` |
-    | Send and verify OTP codes | `otp:send`, `otp:verify`, `channels:read`, `templates:read` |
-    | Use the WaMatrix Trigger | `webhooks:read`, `webhooks:write` |
-
+2. Grant the scopes for what you plan to use (see the table below).
 3. In n8n, create a **WaMatrix API** credential and paste the key into **API Token**. n8n checks it against the API when you save.
+
+### Scopes
+
+| You want to… | Scopes |
+| --- | --- |
+| Send messages and templates | `messages:send`, `channels:read`, `templates:read`, `contacts:read`, `contacts:write` |
+| Check delivery of a sent message | `messages:read` |
+| Manage contacts and groups | `contacts:read`, `contacts:write`, `groups:read`, `groups:write`, plus `statuses:read`, `sources:read`, `labels:read` for the dropdowns |
+| Read conversations | `conversations:read` |
+| Send and verify OTP codes | `otp:send`, `otp:verify`, `channels:read`, `templates:read` |
+| Use the WaMatrix Trigger | `webhooks:read`, `webhooks:write` |
+
+### Credential fields
 
 | Field | When to change it |
 | --- | --- |
 | API Token | Always required |
 | API URL | Leave as `https://api.wamatrix.io` unless your workspace uses a different API host |
-| Webhook Signing Secret | Only for the trigger's **Manual** registration mode (see below) |
+| Webhook Signing Secret | Only for the trigger's **Manual** registration mode (see [Registration](#registration)) |
 
 ## WaMatrix node
 
@@ -63,14 +56,19 @@ The n8n AI Agent can also use the node as a tool.
 - **WhatsApp Number** lists the numbers connected to your workspace.
 - **Send To → Phone Number** finds the contact by phone number. With **Create Contact If Missing** on (the default), a new contact is created, so you can send straight from a CRM or form submission.
 - **Send To → Existing Contact** lets you search contacts by name or phone.
-- **Send Template**: choose an approved template, then fill its variables:
-    - **Header**: a text variable, or a public HTTPS link for an image, video or document header.
-    - **Body Variables**: values for `{{1}}`, `{{2}}`, … in order.
-    - **URL Button Variables**: the dynamic end of a URL button, by button position (starting at 0).
-    - Or switch **Variables Input** to **Using JSON** and pass the WhatsApp Cloud API `components` array yourself.
 
-    If the counts don't match the template, WaMatrix answers with the exact parameters it expects.
-- A send returns as soon as WaMatrix accepts it (`status: queued`). To know whether it was delivered or read, use **Message → Get** with the returned `id`, or the trigger's **Message Status Updated** event.
+A send returns as soon as WaMatrix accepts it (`status: queued`). To know whether it was delivered or read, use **Message → Get** with the returned `id`, or the trigger's **Message Status Updated** event.
+
+#### Template messages
+
+Choose an approved template, then fill its variables:
+
+- **Header**: a text variable, or a public HTTPS link for an image, video or document header.
+- **Body Variables**: values for `{{1}}`, `{{2}}`, … in order.
+- **URL Button Variables**: the dynamic end of a URL button, by button position (starting at 0).
+- **Variables Input → Using JSON**: pass the WhatsApp Cloud API `components` array yourself.
+
+If the counts don't match the template, WaMatrix answers with the exact parameters it expects.
 
 ### Contacts
 

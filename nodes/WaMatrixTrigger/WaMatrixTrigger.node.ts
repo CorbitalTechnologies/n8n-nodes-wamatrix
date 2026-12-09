@@ -98,18 +98,10 @@ export class WaMatrixTrigger implements INodeType {
 					{
 						name: 'Manual',
 						value: 'manual',
-						description: 'Paste the webhook URL into WaMatrix yourself',
+						description: 'Paste the webhook URL into WaMatrix yourself. Steps are in the README under Registration.',
 					},
 				],
 				default: 'automatic',
-			},
-			{
-				displayName:
-					'In WaMatrix, open Settings → Webhook Forwarding, paste this node’s Production URL, choose method POST and tick the matching events ("Messages" for message events). Put the same secret in the credential’s Webhook Signing Secret to have requests verified.',
-				name: 'manualNotice',
-				type: 'notice',
-				default: '',
-				displayOptions: { show: { registration: ['manual'] } },
 			},
 			{
 				displayName: 'Options',

@@ -6,6 +6,12 @@ All notable changes to this package are documented here. The format follows [Kee
 - **Minor**: new resources, operations, fields or trigger events. Existing workflows keep working.
 - **Major**: a renamed or removed parameter, or a changed output shape. Ships as a new node version so saved workflows keep their behaviour.
 
+## [0.1.7] - 2026-12-09
+
+### Changed
+
+- WaMatrix Trigger: the manual registration steps moved from an on-form notice to the README (Registration section). The Manual option now points there.
+
 ## [0.1.6] - 2026-12-02
 
 ### Changed

@@ -6,6 +6,14 @@ All notable changes to this package are documented here. The format follows [Kee
 - **Minor**: new resources, operations, fields or trigger events. Existing workflows keep working.
 - **Major**: a renamed or removed parameter, or a changed output shape. Ships as a new node version so saved workflows keep their behaviour.
 
+## [Unreleased]
+
+### Added
+
+- Send Template: **Map Template Variables** mode.
+- Send Template: stops with a clear error when a variable is empty.
+- Trigger: Message Received now includes the sender's `contact`.
+
 ## [0.1.7] - 2026-12-09
 
 ### Changed

@@ -4,12 +4,15 @@ import type { IDataObject } from 'n8n-workflow';
 /**
  * Body of a WaMatrix Webhook Forwarding request. `event` is the
  * Meta webhook field and `payload` is Meta's untouched `value` object.
+ * `wamatrix_contacts` (on `messages` events) is the saved WaMatrix contact of each
+ * sender, keyed by Meta's `messages[].from`; older servers don't send it.
  */
 export interface ForwardedWebhook {
 	event?: unknown;
 	tenant_id?: number;
 	channel_id?: number;
 	payload?: IDataObject;
+	wamatrix_contacts?: Record<string, IDataObject>;
 	timestamp?: string;
 }
 
@@ -164,10 +167,13 @@ function messageItems(body: ForwardedWebhook, base: IDataObject): IDataObject[] 
 		names.set(contact.wa_id as string, ((contact.profile as IDataObject)?.name as string) ?? '');
 	}
 
+	const contacts = body.wamatrix_contacts ?? {};
+
 	return ((value.messages as IDataObject[]) ?? []).map((message) => {
 		const type = message.type as string;
 		const part = (message[type] as IDataObject) ?? {};
 		const from = message.from as string;
+		const contact = contacts[from];
 
 		return {
 			event: 'message.received',
@@ -187,6 +193,7 @@ function messageItems(body: ForwardedWebhook, base: IDataObject): IDataObject[] 
 					}
 				: null,
 			sent_at: isoFromUnix(message.timestamp),
+			contact: typeof contact === 'object' && contact !== null ? contact : null,
 			...base,
 			raw: message,
 		};

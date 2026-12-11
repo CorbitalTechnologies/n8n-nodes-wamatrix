@@ -5,9 +5,17 @@ import {
 	type IHttpRequestOptions,
 	type IN8nHttpFullResponse,
 	type INodeExecutionData,
+	type ResourceMapperField,
 } from 'n8n-workflow';
 import { waMatrixApiError, waMatrixApiRequest } from './transport';
-import { buildTemplateComponents, phoneDigits, toE164, type HeaderType } from './utils';
+import {
+	buildTemplateComponents,
+	firstEmptyField,
+	phoneDigits,
+	toE164,
+	valuesToComponents,
+	type HeaderType,
+} from './utils';
 
 /**
  * The contact whose stored phone has exactly these digits. The API search is a
@@ -86,16 +94,35 @@ export async function resolveRecipient(
 }
 
 /**
- * Template sends: build `template_data.components` from the variable fields, or take
- * the raw JSON the user supplied.
+ * Template sends: build `template_data.components` from the mapped template variables,
+ * from the generic variable fields, or take the raw JSON the user supplied.
  */
 export async function buildTemplateData(
 	this: IExecuteSingleFunctions,
 	requestOptions: IHttpRequestOptions,
 ): Promise<IHttpRequestOptions> {
 	let components: IDataObject[];
+	const variablesInput = this.getNodeParameter('variablesInput', 'fields');
 
-	if (this.getNodeParameter('variablesInput', 'fields') === 'json') {
+	if (variablesInput === 'map') {
+		const schema = this.getNodeParameter('templateVariables.schema', []) as ResourceMapperField[];
+		const values = this.getNodeParameter('templateVariables.value', {}) as Record<string, unknown> | null;
+		const fields = schema.filter((field) => field.display !== false && field.removed !== true);
+
+		const empty = firstEmptyField(fields, values);
+		if (empty !== null) {
+			throw new NodeOperationError(this.getNode(), `${empty} is empty for this item`, {
+				itemIndex: this.getItemIndex(),
+				description:
+					"WhatsApp rejects a template with an empty variable. Fill it, or add a fallback such as {{ $json.contact?.email || 'not provided' }}.",
+			});
+		}
+
+		components = valuesToComponents(
+			fields.map((field) => field.id),
+			values ?? {},
+		);
+	} else if (variablesInput === 'json') {
 		const raw = this.getNodeParameter('componentsJson', '[]');
 		try {
 			components = (typeof raw === 'string' ? JSON.parse(raw) : raw) as IDataObject[];

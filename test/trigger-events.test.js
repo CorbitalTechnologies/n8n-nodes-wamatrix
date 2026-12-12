@@ -197,3 +197,25 @@ test('subscription fields cover exactly what the selected events need', () => {
 	assert.equal(everything.length, 31);
 	assert.equal(new Set(everything).size, 31);
 });
+
+test('the saved WaMatrix contact rides along as `contact`, null when the server sent none', () => {
+	const contact = {
+		id: 1583,
+		first_name: 'Priya',
+		last_name: 'Shah',
+		email: 'priya@example.com',
+		phone: '+919876543210',
+		status: 'Lead',
+		custom_fields: { city: 'Ahmedabad' },
+	};
+
+	const enriched = toItems({ ...messagesWebhook, wamatrix_contacts: { '919876543210': contact } }, ['messageReceived']);
+	assert.deepEqual(enriched[0].contact, contact);
+	assert.equal(enriched[0].contact_name, 'Asha');
+
+	const plain = toItems(messagesWebhook, ['messageReceived']);
+	assert.equal(plain[0].contact, null);
+
+	const statuses = toItems({ ...messagesWebhook, wamatrix_contacts: { '919876543210': contact } }, ['messageStatus']);
+	assert.equal('contact' in statuses[0], false);
+});

@@ -61,9 +61,24 @@ async function approvedTemplates(this: ILoadOptionsFunctions, category?: string)
 		.map((template) => ({
 			name: `${template.name as string} (${template.language as string})`,
 			value: template.id as number,
-			description: `Category: ${String(template.category ?? '').toLowerCase()}`,
+			description: templateDescription(template),
 		}))
 		.sort(byName);
+}
+
+/**
+ * The template's body text, so the right one is easy to spot; the category when the
+ * body has no text (authentication templates).
+ */
+function templateDescription(template: IDataObject): string {
+	const components = Array.isArray(template.components) ? (template.components as IDataObject[]) : [];
+	const body = components.find((component) => String(component.type ?? '').toUpperCase() === 'BODY');
+	const text = String(body?.text ?? '').replace(/\s+/g, ' ').trim();
+
+	if (text === '') {
+		return `Category: ${String(template.category ?? '').toLowerCase()}`;
+	}
+	return text.length > 120 ? `${text.slice(0, 119)}…` : text;
 }
 
 export async function getTemplates(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {

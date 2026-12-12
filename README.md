@@ -10,6 +10,8 @@ Built and maintained by Corbital Technologies, the company behind WaMatrix.
 
 Follow the [community nodes installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) and install `n8n-nodes-wamatrix`.
 
+For a step-by-step guide to installing the node, adding your credential, building your first workflow and setting up the trigger, see the [WaMatrix n8n documentation](https://docs.wamatrix.io/settings/n8n).
+
 ## Credentials
 
 You need a WaMatrix workspace on a plan that includes API access.
@@ -61,14 +63,13 @@ A send returns as soon as WaMatrix accepts it (`status: queued`). To know whethe
 
 #### Template messages
 
-Choose an approved template, then fill its variables:
+Choose an approved template, then pick how to fill its variables (**Variables Input**):
 
-- **Header**: a text variable, or a public HTTPS link for an image, video or document header.
-- **Body Variables**: values for `{{1}}`, `{{2}}`, … in order.
-- **URL Button Variables**: the dynamic end of a URL button, by button position (starting at 0).
-- **Variables Input → Using JSON**: pass the WhatsApp Cloud API `components` array yourself.
+- **Map Template Variables** (default): fill each template variable, including carousel cards. An empty value stops the item with an error.
+- **Using Fields Below**: add header, body and URL button variables by hand.
+- **Using JSON**: pass the WhatsApp Cloud API `components` array yourself.
 
-If the counts don't match the template, WaMatrix answers with the exact parameters it expects.
+If the values don't match the template, WaMatrix answers with the exact parameters it expects.
 
 ### Contacts
 
@@ -102,13 +103,15 @@ Starts a workflow when:
 
 | Event | Fires when | Main fields |
 | --- | --- | --- |
-| Message Received | A customer messages one of your numbers | `from`, `contact_name`, `type`, `text`, `reply_id`, `media`, `message_id` |
+| Message Received | A customer messages one of your numbers | `from`, `contact_name`, `contact`, `type`, `text`, `reply_id`, `media`, `message_id` |
 | Message Status Updated | A sent message is sent, delivered, read or failed | `message_id`, `status`, `recipient`, `error_code`, `error_message` |
 | Template Status Updated | Meta approves, rejects or pauses a template | `template_name`, `status`, `reason` |
 | Template Quality Updated | A template's quality rating changes | `template_name`, `previous_quality`, `quality` |
 | All Other Events | Any other WhatsApp webhook event (calls, account updates, flows, …) | `event`, `payload` |
 
 A single WhatsApp delivery can hold several messages or statuses; each becomes its own item. Every item also has `phone_number_id`, `business_phone_number`, `channel_id`, `workspace_id` and the untouched WhatsApp object in `raw`.
+
+`contact` is the sender's saved WaMatrix contact (id, name, email, phone, status, custom fields), or `null` if there is none. Use `{{ $json.contact?.email }}` to avoid errors when it's `null`.
 
 `text` holds the readable part of any message: the body of a text, the caption of media, the title of a tapped button or list row, a reaction emoji, or a location's name and address. `reply_id` is the ID of the button or list row the customer tapped.
 
@@ -151,6 +154,7 @@ For problems with this package, [open an issue](https://github.com/CorbitalTechn
 ## Resources
 
 - [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)
+- [WaMatrix n8n setup guide](https://docs.wamatrix.io/settings/n8n)
 - [WaMatrix API reference](https://api.wamatrix.io/docs)
 - [WhatsApp message templates](https://developers.facebook.com/docs/whatsapp/business-management-api/message-templates)
 

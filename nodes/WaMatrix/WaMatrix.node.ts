@@ -1,5 +1,6 @@
 import { NodeConnectionTypes, type INodeType, type INodeTypeDescription } from 'n8n-workflow';
 import { searchContacts } from './methods/listSearch';
+import { getTemplateVariables } from './methods/resourceMapping';
 import {
 	getAuthenticationTemplates,
 	getContactGroups,
@@ -24,7 +25,8 @@ export class WaMatrix implements INodeType {
 		name: 'waMatrix',
 		icon: { light: 'file:../../icons/wamatrix.svg', dark: 'file:../../icons/wamatrix.dark.svg' },
 		group: ['output'],
-		version: 1,
+		version: [1, 1.1],
+		defaultVersion: 1.1,
 		subtitle: '={{ $parameter["operation"] + ": " + $parameter["resource"] }}',
 		description: 'Send WhatsApp messages and manage contacts with WaMatrix',
 		defaults: { name: 'WaMatrix' },
@@ -81,6 +83,9 @@ export class WaMatrix implements INodeType {
 		},
 		listSearch: {
 			searchContacts,
+		},
+		resourceMapping: {
+			getTemplateVariables,
 		},
 	};
 }

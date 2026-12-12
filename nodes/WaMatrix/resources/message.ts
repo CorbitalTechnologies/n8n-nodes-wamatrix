@@ -6,6 +6,24 @@ const forMessage = { resource: ['message'] };
 const forSend = { resource: ['message'], operation: ['sendText', 'sendTemplate'] };
 const forTemplate = { resource: ['message'], operation: ['sendTemplate'] };
 const forTemplateFields = { ...forTemplate, variablesInput: ['fields'] };
+const forTemplateMap = { ...forTemplate, variablesInput: ['map'] };
+
+const variablesInput: INodeProperties = {
+	displayName: 'Variables Input',
+	name: 'variablesInput',
+	type: 'options',
+	noDataExpression: true,
+	options: [
+		{
+			name: 'Map Template Variables',
+			value: 'map',
+			description: 'One box per variable of the selected template, carousel cards included',
+		},
+		{ name: 'Using Fields Below', value: 'fields' },
+		{ name: 'Using JSON', value: 'json', description: 'Pass the WhatsApp components array yourself' },
+	],
+	default: 'map',
+};
 
 export const messageDescription: INodeProperties[] = [
 	{
@@ -118,17 +136,47 @@ export const messageDescription: INodeProperties[] = [
 		displayOptions: { show: forTemplate },
 		routing: { send: { type: 'body', property: 'template_id', value: '={{ Number($value) }}' } },
 	},
+	// Declared twice so each node version keeps its own default: n8n saves only values
+	// that differ from the default, so a version 1 workflow must keep reading "fields".
 	{
-		displayName: 'Variables Input',
-		name: 'variablesInput',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: { show: forTemplate },
-		options: [
-			{ name: 'Using Fields Below', value: 'fields' },
-			{ name: 'Using JSON', value: 'json', description: 'Pass the WhatsApp components array yourself' },
-		],
+		...variablesInput,
+		displayOptions: { show: { ...forTemplate, '@version': [1] } },
 		default: 'fields',
+	},
+	{
+		...variablesInput,
+		displayOptions: { show: { ...forTemplate, '@version': [{ _cnd: { gte: 1.1 } }] } },
+		default: 'map',
+	},
+	{
+		displayName:
+			'Each box is one variable of the selected template. Use an expression or drag a field from the input. Click "Refresh" if the template changed.',
+		name: 'templateVariablesNotice',
+		type: 'notice',
+		default: '',
+		displayOptions: { show: forTemplateMap },
+	},
+	{
+		displayName: 'Template Variables',
+		name: 'templateVariables',
+		type: 'resourceMapper',
+		noDataExpression: true,
+		default: { mappingMode: 'defineBelow', value: null },
+		required: true,
+		displayOptions: { show: forTemplateMap },
+		typeOptions: {
+			loadOptionsDependsOn: ['templateId'],
+			resourceMapper: {
+				resourceMapperMethod: 'getTemplateVariables',
+				mode: 'add',
+				fieldWords: { singular: 'variable', plural: 'variables' },
+				addAllFields: true,
+				supportAutoMap: false,
+				multiKeyMatch: false,
+				noFieldsError:
+					'This template has no variables, so it is sent as approved. A template chosen by expression shows no boxes: use "Using JSON" for it.',
+			},
+		},
 	},
 	{
 		displayName: 'Header',
